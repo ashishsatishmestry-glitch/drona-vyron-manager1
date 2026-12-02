@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Drona & Vyron Manager</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Drona & Vyron" />
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="manifest" href="manifest.json" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: #f1f5f9;
+      padding-bottom: 85px;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .tab-active {
+      color: #2563eb;
+    }
+    .glass-card {
+      background: #ffffff;
+      border-radius: 16px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    }
+  </style>
+</head>
+<body class="text-slate-800 select-none">
+
+  <!-- Header -->
+  <header class="bg-slate-900 text-white pt-10 pb-5 px-5 sticky top-0 z-30 shadow-md">
+    <div class="flex justify-between items-center max-w-lg mx-auto">
+      <div>
+        <h1 class="text-xl font-bold tracking-tight flex items-center gap-2">
+          <i class="fa-solid fa-dumbbell text-amber-400"></i> Drona & Vyron
+        </h1>
+        <p class="text-xs text-slate-400">Academy, Gym & Competition Manager</p>
+      </div>
+      <div class="flex gap-2">
+        <button onclick="exportCSV()" class="bg-slate-800 hover:bg-slate-700 text-xs px-3 py-2 rounded-lg border border-slate-700 flex items-center gap-1">
+          <i class="fa-solid fa-file-csv text-emerald-400"></i> Backup
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-lg mx-auto p-4 space-y-5">
+
+    <!-- DASHBOARD TAB -->
+    <section id="tab-dashboard" class="space-y-4">
+      <!-- Period Selector -->
+      <div class="glass-card p-3 flex items-center justify-between gap-2">
+        <span class="text-xs font-semibold text-slate-500">कालावधी निवडा:</span>
+        <div class="flex gap-2">
+          <input type="month" id="filterMonth" onchange="renderAll()" class="text-xs border border-slate-300 rounded-lg px-2 py-1.5 bg-slate-50 font-medium" />
+          <select id="filterYear" onchange="renderAll()" class="text-xs border border-slate-300 rounded-lg px-2 py-1.5 bg-slate-50 font-medium"></select>
+        </div>
+      </div>
+
+      <!-- Monthly Summary -->
+      <div>
+        <h2 class="text-sm font-bold text-slate-600 mb-2 flex items-center gap-1.5">
+          <i class="fa-solid fa-calendar-day text-blue-600"></i> निवडलेल्या महिन्याचा हिशोब (Monthly)
+        </h2>
+        <div class="grid grid-cols-2 gap-3">
+          <div class="glass-card p-4 border-l-4 border-blue-600">
+            <p class="text-xs text-slate-500">एकूण मासिक उत्पन्न (Revenue)</p>
+            <p id="m-revenue" class="text-xl font-extrabold text-slate-900 mt-1">₹0</p>
+            <p id="m-breakdown" class="text-[11px] text-slate-400 mt-1">अकॅडमी: ₹0 | जिम: ₹0 | स्पर्धा: ₹0</p>
+          </div>
+          <div class="glass-card p-4 border-l-4 border-rose-500">
+            <p class="text-xs text-slate-500">मासिक खर्च (Expense)</p>
+            <p id="m-expense" class="text-xl font-extrabold text-rose-600 mt-1">₹0</p>
+            <p class="text-[11px] text-slate-400 mt-1">जिम व अकॅडमी खर्च</p>
+          </div>
+          <div class="glass-card p-4 col-span-2 bg-gradient-to-r from-emerald-600 to-teal-600 text-white">
+            <div class="flex justify-between items-center">
+              <div>
+                <p class="text-xs text-emerald-100">मासिक निव्वळ नफा (Net Profit)</p>
+                <p id="m-profit" class="text-2xl font-extrabold mt-0.5">₹0</p>
+              </div>
+              <i class="fa-solid fa-chart-line text-3xl text-emerald-200 opacity-80"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Multi-Month Package Calculation -->
+      <div class="glass-card p-4 border border-amber-200 bg-amber-50/60">
+        <h3 class="text-sm font-bold text-amber-900 mb-2 flex items-center gap-1.5">
+          <i class="fa-solid fa-layer-group text-amber-600"></i> पॅकेजनिहाय फीज कलेक्शन (१, २, ३ महिने+)
+        </h3>
+        <div class="grid grid-cols-3 gap-2 text-center">
+          <div class="bg-white p-2.5 rounded-xl shadow-sm">
+            <p class="text-[11px] text-slate-500">१ महिना फीज</p>
+            <p id="pkg-1m" class="text-sm font-bold text-slate-800 mt-0.5">₹0</p>
+            <p id="pkg-1m-cnt" class="text-[10px] text-blue-600">0 जण</p>
+          </div>
+          <div class="bg-white p-2.5 rounded-xl shadow-sm">
+            <p class="text-[11px] text-slate-500">२ महिने फीज</p>
+            <p id="pkg-2m" class="text-sm font-bold text-slate-800 mt-0.5">₹0</p>
+            <p id="pkg-2m-cnt" class="text-[10px] text-blue-600">0 जण</p>
+          </div>
+          <div class="bg-white p-2.5 rounded-xl shadow-sm border border-amber-300">
+            <p class="text-[11px] text-amber-700 font-semibold">३ महिने (तिमाही)</p>
+            <p id="pkg-3m" class="text-sm font-extrabold text-amber-800 mt-0.5">₹0</p>
+            <p id="pkg-3m-cnt" class="text-[10px] text-amber-600">0 जण</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Yearly Summary -->
+      <div class="glass-card p-4 bg-slate-900 text-white">
+        <h3 class="text-sm font-bold text-amber-400 mb-3 flex items-center gap-1.5">
+          <i class="fa-solid fa-calendar-check"></i> वार्षिक संपूर्ण हिशोब (<span id="y-label">2026</span>)
+        </h3>
+        <div class="grid grid-cols-3 gap-2 text-center">
+          <div class="bg-slate-800 p-2.5 rounded-xl">
+            <p class="text-[11px] text-slate-400">वार्षिक उत्पन्न</p>
+            <p id="y-revenue" class="text-sm font-bold text-emerald-400 mt-1">₹0</p>
+          </div>
+          <div class="bg-slate-800 p-2.5 rounded-xl">
+            <p class="text-[11px] text-slate-400">वार्षिक खर्च</p>
+            <p id="y-expense" class="text-sm font-bold text-rose-400 mt-1">₹0</p>
+          </div>
+          <div class="bg-slate-800 p-2.5 rounded-xl">
+            <p class="text-[11px] text-slate-400">वार्षिक नफा</p>
+            <p id="y-profit" class="text-sm font-bold text-amber-300 mt-1">₹0</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FEES (ACADEMY & GYM) TAB -->
+    <section id="tab-fees" class="hidden space-y-4">
+      <div class="glass-card p-4">
+        <h2 class="text-base font-bold text-slate-800 mb-3 flex items-center gap-2">
+          <i class="fa-solid fa-user-plus text-blue-600"></i> नवीन मेंबर / फीज नोंदणी
+        </h2>
+        <form id="feeForm" onsubmit="addFeeRecord(event)" class="space-y-3">
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="text-xs font-semibold text-slate-600">विभाग (Category)</label>
+              <select id="feeCategory" class="w-full mt-1 border border-slate-300 rounded-xl p-2.5 text-sm bg-white">
+                <option value="Academy">Drona Academy</option>
+                <option value="Gym">Vyron Fitness Gym</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-xs font-semibold text-slate-600">कालावधी (Duration)</label>
+              <select id="feeMonths" onchange="updateEndDatePreview()" class="w-full mt-1 border border-slate-300 rounded-xl p-2.5 text-sm bg-white">
+                <option value="1">१ महिना (1 Month)</option>
+                <option value="2">२ महिने (2 Months)</option>
+                <option value="3" selected>३ महिने (3 Months)</option>
+                <option value="6">६ महिने (6 Months)</option>
+                <option value="12">१२ महिने (1 Year)</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="text-xs font-semibold text-slate-600">मेंबरचे पूर्ण नाव</label>
+            <input type="text" id="memberName" required placeholder="उदा. राहुल पाटील" class="w-full mt-1 border border-slate-300 rounded-xl p-2.5 text-sm" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="text-xs font-semibold text-slate-600">मोबाईल नंबर</label>
+              <input type="tel" id="memberPhone" placeholder="98XXXXXXXX" class="w-full mt-1 border border-slate-300 rounded-xl p-2.5 text-sm" />
+            </div>
+            <div>
+              <label class="text-xs font-semibold text-slate-600">भरलेली रक्कम (₹)</label>
+              <input type="number" id="feeAmount" required placeholder="1500" class="w-full mt-1 border border-slate-300 rounded-xl p-2.5 text-sm" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="text-xs font-semibold text-slate-600">सुरुवात तारीख</label>
+              <input type="date" id="feeStartDate" onchange="updateEndDatePreview()" required class="w-full mt-1 border border-slate-300 rounded-xl p-2.5 text-sm" />
+            </div>
+            <div>
+              <label class="text-xs font-semibold text-slate-600">मुदत समाप्ती (Auto)</label>
+              <input type="date" id="feeEndDate" readonly class="w-full mt-1 border border-slate-200 bg-slate-100 rounded-xl p-2.5 text-sm font-semibold text-blue-700" />
+            </div>
+          </div>
+
+          <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl shadow transition">
+            <i class="fa-solid fa-check-circle mr-1"></i> फीज सेव्ह करा
+          </button>
+        </form>
+      </div>
+
+      <!-- Filter & List -->
+      <div class="space-y-2">
+        <div class="flex justify-between items-center">
+          <h3 class="text-sm font-bold text-slate-700">मेंबर्स यादी</h3>
+          <select id="listCatFilter" onchange="renderFeesList()" class="text-xs border border-slate-300 rounded-lg px-2 py-1 bg-white">
+            <option value="ALL">सर्व (Academy + Gym)</option>
+            <option value="Academy">फक्त Academy</option>
+            <option value="Gym">फक्त Gym</option>
+          </select>
+        </div>
+        <div id="feesList" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+    <!-- COMPETITION TAB -->
+    <section id="tab-comp" class="hidden space-y-4">
+      <div class="glass-card p-4">
+        <h2 class="text-base font-bold text-slate-800 mb-3 flex items-center gap-2">
+          <i class="fa-solid fa-trophy text-amber-500"></i> स्पर्धा / कॉम्पिटिशन रजिस्ट्रेशन
+        </h2>
+        <form id="compForm" onsubmit="addCompRecord(event)" class="space-y-3">
+          <div>
+            <label class="text-xs font-semibold text-slate-600">स्पर्धेचे नाव (Event Name)</label>
+            <input type="text" id="compEvent" required placeholder="उदा. Drona Athletics / DPL Cricket" class="w-full mt-1 border border-slate-300 rounded-xl p-2.5 text-sm" />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="text-xs font-semibold text-slate-600">खेळाडू / टीम नाव</label>
+              <input type="text" id="compPlayer" required placeholder="नाव लिहा" class="w-full mt-1 border border-slate-300 rounded-xl p-2.5 text-sm" />
+            </div>
+            <div>
+              <label class="text-xs font-semibold text-slate-600">इव्हेंट / गट</label>
+              <input type="text" id="compGroup" placeholder="100m / U-14 / Open" class="w-full mt-1 border border-slate-300 rounded-xl p-2.5 text-sm" />
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label class="text-xs font-semibold text-slate-600">एंट्री फी (₹)</label>
+              <input type="number" id="compFee" required placeholder="300" class="w-full mt-1 border border-slate-300 rounded-xl p-2.5 text-sm" />
+            </div>
+            <div>
+              <label class="text-xs font-semibold text-slate-600">स्थिती</label>
+              <select id="compStatus" class="w-full mt-1 border border-slate-300 rounded-xl p-2.5 text-sm bg-white">
+                <option value="Paid">जमा (Paid)</option>
+                <option value="Pending">बाकी (Pending)</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-xs font-semibold text-slate-600">तारीख</label>
+              <input type="date" id="compDate" required class="w-full mt-1 border border-slate-300 rounded-xl p-2.5 text-sm" />
+            </div>
+          </div>
+          <button type="submit" class="w-full bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold py-3 rounded-xl shadow transition">
+            <i class="fa-solid fa-plus-circle mr-1"></i> रजिस्ट्रेशन नोंदवा
+          </button>
+        </form>
+      </div>
+
+      <div id="compList" class="space-y-2.5"></div>
+    </section>
+
+    <!-- EXPENSE & EXTRA PROFIT TAB -->
+    <section id="tab-expense" class="hidden space-y-4">
+      <div class="glass-card p-4">
+        <h2 class="text-base font-bold text-slate-800 mb-3 flex items-center gap-2">
+          <i class="fa-solid fa-wallet text-rose-500"></i> खर्च व इतर नफा नोंद (Expense / Profit)
+        </h2>
+        <form id="expForm" onsubmit="addExpRecord(event)" class="space-y-3">
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="text-xs font-semibold text-slate-600">प्रकार (Type)</label>
+              <select id="expType" class="w-full mt-1 border border-slate-300 rounded-xl p-2.5 text-sm bg-white">
+                <option value="Expense">खर्च (Expense)</option>
+                <option value="ExtraProfit">इतर नफा / उत्पन्न (Profit)</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-xs font-semibold text-slate-600">विभाग</label>
+              <select id="expDept" class="w-full mt-1 border border-slate-300 rounded-xl p-2.5 text-sm bg-white">
+                <option value="Vyron Gym">Vyron Gym</option>
+                <option value="Drona Academy">Drona Academy</option>
+                <option value="Competition">Competition</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="text-xs font-semibold text-slate-600">तपशील (कारण)</label>
+            <input type="text" id="expTitle" required placeholder="उदा. जिम साहित्य दुरुस्ती / भाडे / सप्लीमेंट विक्री" class="w-full mt-1 border border-slate-300 rounded-xl p-2.5 text-sm" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="text-xs font-semibold text-slate-600">रक्कम (₹)</label>
+              <input type="number" id="expAmount" required placeholder="2000" class="w-full mt-1 border border-slate-300 rounded-xl p-2.5 text-sm" />
+            </div>
+            <div>
+              <label class="text-xs font-semibold text-slate-600">तारीख</label>
+              <input type="date" id="expDate" required class="w-full mt-1 border border-slate-300 rounded-xl p-2.5 text-sm" />
+            </div>
+          </div>
+
+          <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-3 rounded-xl shadow transition">
+            <i class="fa-solid fa-save mr-1"></i> नोंद सेव्ह करा
+          </button>
+        </form>
+      </div>
+
+      <div id="expList" class="space-y-2.5"></div>
+    </section>
+
+  </main>
+
+  <!-- Bottom Navigation -->
+  <nav class="fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 px-2 py-2 z-40 shadow-lg">
+    <div class="max-w-lg mx-auto grid grid-cols-4 text-center">
+      <button onclick="switchTab('dashboard')" id="nav-dashboard" class="tab-active flex flex-col items-center py-1">
+        <i class="fa-solid fa-chart-pie text-lg"></i>
+        <span class="text-[11px] font-semibold mt-0.5">हिशोब</span>
+      </button>
+      <button onclick="switchTab('fees')" id="nav-fees" class="text-slate-400 flex flex-col items-center py-1">
+        <i class="fa-solid fa-users text-lg"></i>
+        <span class="text-[11px] font-semibold mt-0.5">फीज</span>
+      </button>
+      <button onclick="switchTab('comp')" id="nav-comp" class="text-slate-400 flex flex-col items-center py-1">
+        <i class="fa-solid fa-trophy text-lg"></i>
+        <span class="text-[11px] font-semibold mt-0.5">स्पर्धा</span>
+      </button>
+      <button onclick="switchTab('expense')" id="nav-expense" class="text-slate-400 flex flex-col items-center py-1">
+        <i class="fa-solid fa-receipt text-lg"></i>
+        <span class="text-[11px] font-semibold mt-0.5">खर्च/नफा</span>
+      </button>
+    </div>
+  </nav>
+
+  <script>
+    let db = JSON.parse(localStorage.getItem('dronaVyronDB')) || {
+      fees: [],
+      comps: [],
+      expenses: []
+    };
+
+    function saveDB() {
+      localStorage.setItem('dronaVyronDB', JSON.stringify(db));
+      renderAll();
+    }
+
+    function initDates() {
+      const today = new Date().toISOString().split('T')[0];
+      document.getElementById('feeStartDate').value = today;
+      document.getElementById('compDate').value = today;
+      document.getElementById('expDate').value = today;
+      document.getElementById('filterMonth').value = today.slice(0, 7);
+
+      const yearSel = document.getElementById('filterYear');
+      const curYear = new Date().getFullYear();
+      for (let y = curYear - 1; y <= curYear + 2; y++) {
+        const opt = document.createElement('option');
+        opt.value = y;
+        opt.textContent = y;
+        if (y === curYear) opt.selected = true;
+        yearSel.appendChild(opt);
+      }
+      updateEndDatePreview();
+    }
+
+    function updateEndDatePreview() {
+      const startVal = document.getElementById('feeStartDate').value;
+      const months = parseInt(document.getElementById('feeMonths').value || 1);
+      if (!startVal) return;
+      const d = new Date(startVal);
+      d.setMonth(d.getMonth() + months);
+      document.getElementById('feeEndDate').value = d.toISOString().split('T')[0];
+    }
+
+    function switchTab(tab) {
+      ['dashboard', 'fees', 'comp', 'expense'].forEach(t => {
+        document.getElementById('tab-' + t).classList.add('hidden');
+        document.getElementById('nav-' + t).classList.remove('tab-active');
+        document.getElementById('nav-' + t).classList.add('text-slate-400');
+      });
+      document.getElementById('tab-' + tab).classList.remove('hidden');
+      document.getElementById('nav-' + tab).classList.add('tab-active');
+      document.getElementById('nav-' + tab).classList.remove('text-slate-400');
+    }
+
+    function addFeeRecord(e) {
+      e.preventDefault();
+      const record = {
+        id: Date.now(),
+        category: document.getElementById('feeCategory').value,
+        months: parseInt(document.getElementById('feeMonths').value),
+        name: document.getElementById('memberName').value.trim(),
+        phone: document.getElementById('memberPhone').value.trim(),
+        amount: parseFloat(document.getElementById('feeAmount').value),
+        startDate: document.getElementById('feeStartDate').value,
+        endDate: document.getElementById('feeEndDate').value
+      };
+      db.fees.unshift(record);
+      document.getElementById('memberName').value = '';
+      document.getElementById('memberPhone').value = '';
+      document.getElementById('feeAmount').value = '';
+      saveDB();
+      alert('फीज यशस्वीरित्या सेव्ह झाली!');
+    }
+
+    function addCompRecord(e) {
+      e.preventDefault();
+      const record = {
+        id: Date.now(),
+        event: document.getElementById('compEvent').value.trim(),
+        player: document.getElementById('compPlayer').value.trim(),
+        group: document.getElementById('compGroup').value.trim(),
+        fee: parseFloat(document.getElementById('compFee').value),
+        status: document.getElementById('compStatus').value,
+        date: document.getElementById('compDate').value
+      };
+      db.comps.unshift(record);
+      document.getElementById('compPlayer').value = '';
+      document.getElementById('compGroup').value = '';
+      document.getElementById('compFee').value = '';
+      saveDB();
+      alert('स्पर्धा रजिस्ट्रेशन सेव्ह झाले!');
+    }
+
+    function toggleCompStatus(id) {
+      const item = db.comps.find(c => c.id === id);
+      if (item) {
+        item.status = item.status === 'Paid' ? 'Pending' : 'Paid';
+        saveDB();
+      }
+    }
+
+    function addExpRecord(e) {
+      e.preventDefault();
+      const record = {
+        id: Date.now(),
+        type: document.getElementById('expType').value,
+        dept: document.getElementById('expDept').value,
+        title: document.getElementById('expTitle').value.trim(),
+        amount: parseFloat(document.getElementById('expAmount').value),
+        date: document.getElementById('expDate').value
+      };
+      db.expenses.unshift(record);
+      document.getElementById('expTitle').value = '';
+      document.getElementById('expAmount').value = '';
+      saveDB();
+      alert('नोंद सेव्ह झाली!');
+    }
+
+    function deleteItem(collection, id) {
+      if (confirm('ही नोंद कायमची डिलीट करायची का?')) {
+        db[collection] = db[collection].filter(i => i.id !== id);
+        saveDB();
+      }
+    }
+
+    function sendWhatsApp(name, phone, cat, months, amount, start, end) {
+      const msg = `*${cat === 'Academy' ? 'Drona Athletic & Fitness Academy' : 'Vyron Fitness Gym'}*%0Aनमस्कार *${name}*,%0Aतुमची *${months} महिन्यांची* फीज *₹${amount}* जमा झाली आहे.%0Aकालावधी: ${start} ते ${end}%0Aधन्यवाद!`;
+      const cleanPhone = phone.replace(/\D/g, '');
+      const url = cleanPhone ? `https://wa.me/91${cleanPhone}?text=${msg}` : `https://wa.me/?text=${msg}`;
+      window.open(url, '_blank');
+    }
+
+    function renderAll() {
+      const selMonth = document.getElementById('filterMonth').value;
+      const selYear = document.getElementById('filterYear').value;
+      document.getElementById('y-label').textContent = selYear;
+
+      let mAcad = 0, mGym = 0, mComp = 0, mExp = 0, mExtraProfit = 0;
+      let p1 = 0, p1c = 0, p2 = 0, p2c = 0, p3 = 0, p3c = 0;
+      let yRev = 0, yExp = 0;
+
+      db.fees.forEach(f => {
+        if (f.startDate.startsWith(selMonth)) {
+          if (f.category === 'Academy') mAcad += f.amount;
+          else mGym += f.amount;
+
+          if (f.months === 1) { p1 += f.amount; p1c++; }
+          else if (f.months === 2) { p2 += f.amount; p2c++; }
+          else if (f.months >= 3) { p3 += f.amount; p3c++; }
+        }
+        if (f.startDate.startsWith(selYear)) yRev += f.amount;
+      });
+
+      db.comps.forEach(c => {
+        if (c.status === 'Paid') {
+          if (c.date.startsWith(selMonth)) mComp += c.fee;
+          if (c.date.startsWith(selYear)) yRev += c.fee;
+        }
+      });
+
+      db.expenses.forEach(ex => {
+        if (ex.date.startsWith(selMonth)) {
+          if (ex.type === 'Expense') mExp += ex.amount;
+          else mExtraProfit += ex.amount;
+        }
+        if (ex.date.startsWith(selYear)) {
+          if (ex.type === 'Expense') yExp += ex.amount;
+          else yRev += ex.amount;
+        }
+      });
+
+      const mTotalRev = mAcad + mGym + mComp + mExtraProfit;
+      const mNetProfit = mTotalRev - mExp;
+      const yNetProfit = yRev - yExp;
+
+      document.getElementById('m-revenue').textContent = '₹' + mTotalRev.toLocaleString('en-IN');
+      document.getElementById('m-breakdown').textContent = `अकॅडमी: ₹${mAcad} | जिम: ₹${mGym} | स्पर्धा: ₹${mComp}`;
+      document.getElementById('m-expense').textContent = '₹' + mExp.toLocaleString('en-IN');
+      document.getElementById('m-profit').textContent = '₹' + mNetProfit.toLocaleString('en-IN');
+
+      document.getElementById('pkg-1m').textContent = '₹' + p1.toLocaleString('en-IN');
+      document.getElementById('pkg-1m-cnt').textContent = p1c + ' जण';
+      document.getElementById('pkg-2m').textContent = '₹' + p2.toLocaleString('en-IN');
+      document.getElementById('pkg-2m-cnt').textContent = p2c + ' जण';
+      document.getElementById('pkg-3m').textContent = '₹' + p3.toLocaleString('en-IN');
+      document.getElementById('pkg-3m-cnt').textContent = p3c + ' जण';
+
+      document.getElementById('y-revenue').textContent = '₹' + yRev.toLocaleString('en-IN');
+      document.getElementById('y-expense').textContent = '₹' + yExp.toLocaleString('en-IN');
+      document.getElementById('y-profit').textContent = '₹' + yNetProfit.toLocaleString('en-IN');
+
+      renderFeesList();
+      renderCompList();
+      renderExpList();
+    }
+
+    function renderFeesList() {
+      const filter = document.getElementById('listCatFilter').value;
+      const container = document.getElementById('feesList');
+      const items = db.fees.filter(f => filter === 'ALL' || f.category === filter);
+      if (!items.length) {
+        container.innerHTML = '<p class="text-xs text-center text-slate-400 py-4">कोणतीही नोंद नाही.</p>';
+        return;
+      }
+      container.innerHTML = items.map(f => `
+        <div class="glass-card p-3.5 flex justify-between items-center">
+          <div>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${f.category === 'Academy' ? 'bg-blue-100 text-blue-700' : 'bg-purple-100 text-purple-700'}">${f.category} • ${f.months} महिने</span>
+            <h4 class="font-bold text-sm text-slate-800 mt-1">${f.name}</h4>
+            <p class="text-xs text-slate-500">₹${f.amount} | समाप्ती: <span class="font-semibold text-slate-700">${f.endDate}</span></p>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="sendWhatsApp('${f.name}','${f.phone}','${f.category}',${f.months},${f.amount},'${f.startDate}','${f.endDate}')" class="bg-emerald-100 text-emerald-700 p-2 rounded-lg text-xs">
+              <i class="fa-brands fa-whatsapp text-base"></i>
+            </button>
+            <button onclick="deleteItem('fees', ${f.id})" class="bg-rose-50 text-rose-600 p-2 rounded-lg text-xs">
+              <i class="fa-solid fa-trash"></i>
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderCompList() {
+      const container = document.getElementById('compList');
+      if (!db.comps.length) {
+        container.innerHTML = '<p class="text-xs text-center text-slate-400 py-4">अद्याप स्पर्धा नोंद नाही.</p>';
+        return;
+      }
+      container.innerHTML = db.comps.map(c => `
+        <div class="glass-card p-3.5 flex justify-between items-center">
+          <div>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">${c.event}</span>
+            <h4 class="font-bold text-sm text-slate-800 mt-1">${c.player} <span class="text-xs font-normal text-slate-500">(${c.group || 'Open'})</span></h4>
+            <p class="text-xs text-slate-500">फी: ₹${c.fee} • ${c.date}</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="toggleCompStatus(${c.id})" class="text-xs font-bold px-2.5 py-1 rounded-lg ${c.status === 'Paid' ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">
+              ${c.status === 'Paid' ? 'Paid ✓' : 'Pending'}
+            </button>
+            <button onclick="deleteItem('comps', ${c.id})" class="text-slate-400 hover:text-rose-600 p-1">
+              <i class="fa-solid fa-trash text-xs"></i>
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderExpList() {
+      const container = document.getElementById('expList');
+      if (!db.expenses.length) {
+        container.innerHTML = '<p class="text-xs text-center text-slate-400 py-4">कोणतीही खर्च/नफा नोंद नाही.</p>';
+        return;
+      }
+      container.innerHTML = db.expenses.map(ex => `
+        <div class="glass-card p-3.5 flex justify-between items-center">
+          <div>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${ex.type === 'Expense' ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'}">${ex.dept} • ${ex.type === 'Expense' ? 'खर्च' : 'इतर नफा'}</span>
+            <h4 class="font-bold text-sm text-slate-800 mt-1">${ex.title}</h4>
+            <p class="text-xs text-slate-500">${ex.date}</p>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="font-extrabold text-sm ${ex.type === 'Expense' ? 'text-rose-600' : 'text-emerald-600'}">${ex.type === 'Expense' ? '-' : '+'}₹${ex.amount}</span>
+            <button onclick="deleteItem('expenses', ${ex.id})" class="text-slate-400 hover:text-rose-600">
+              <i class="fa-solid fa-trash text-xs"></i>
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function exportCSV() {
+      let csv = "Type,Category/Dept,Name/Title,Duration/Group,Amount,Status,StartDate,EndDate\n";
+      db.fees.forEach(f => { csv += `Fee,${f.category},"${f.name}",${f.months}M,${f.amount},Paid,${f.startDate},${f.endDate}\n`; });
+      db.comps.forEach(c => { csv += `Competition,"${c.event}","${c.player}","${c.group}",${c.fee},${c.status},${c.date},\n`; });
+      db.expenses.forEach(e => { csv += `${e.type},${e.dept},"${e.title}",,${e.amount},Completed,${e.date},\n`; });
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = "Drona_Vyron_Backup_" + new Date().toISOString().slice(0,10) + ".csv";
+      link.click();
+    }
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    }
+
+    initDates();
+    renderAll();
+  </script>
+</body>
+</html>
